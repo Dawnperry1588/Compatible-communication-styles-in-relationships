@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Communication Style Quiz</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --text:#e8eefc;
+      --muted:#b9c5e6;
+      --line:rgba(232,238,252,.12);
+      --accent:#6aa6ff;
+      --danger:#ff6a6a;
+      --ok:#7dffb2;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(106,166,255,.18), transparent 60%),
+                  radial-gradient(900px 500px at 80% 20%, rgba(125,255,178,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.35;
+    }
+    .wrap{max-width:920px; margin:0 auto; padding:24px 16px 64px;}
+    header{
+      display:flex; gap:12px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    h1{margin:0; font-size:22px; letter-spacing:.2px;}
+    .sub{margin:6px 0 0; color:var(--muted); font-size:14px;}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:16px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.25);
+    }
+    .row{display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between;}
+    .btn{
+      appearance:none; border:1px solid var(--line); background:rgba(255,255,255,.03);
+      color:var(--text); padding:10px 12px; border-radius:12px; cursor:pointer;
+      font-weight:600; font-size:14px;
+    }
+    .btn:hover{border-color:rgba(106,166,255,.45)}
+    .btn.primary{
+      border-color:rgba(106,166,255,.65);
+      background: rgba(106,166,255,.12);
+    }
+    .btn.danger{
+      border-color:rgba(255,106,106,.65);
+      background: rgba(255,106,106,.10);
+    }
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+    .pill{
+      font-size:12px; color:var(--muted);
+      border:1px solid var(--line); padding:6px 10px; border-radius:999px;
+      background:rgba(0,0,0,.12);
+    }
+    .progress{
+      width:100%; height:10px; border-radius:999px;
+      background:rgba(255,255,255,.06);
+      overflow:hidden; border:1px solid var(--line);
+      margin-top:10px;
+    }
+    .bar{
+      height:100%; width:0%;
+      background: linear-gradient(90deg, rgba(106,166,255,.9), rgba(125,255,178,.75));
+      transition: width .25s ease;
+    }
+    .q{
+      padding:14px 2px;
+      border-top:1px solid var(--line);
+    }
+    .q:first-of-type{border-top:none}
+    .qtitle{
+      margin:0 0 10px; font-weight:800; font-size:15px;
+    }
+    .choices{display:grid; gap:8px}
+    label.choice{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 10px; border-radius:12px;
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.02);
+      cursor:pointer;
+    }
+    label.choice:hover{border-color:rgba(106,166,255,.45)}
+    input[type="radio"]{margin-top:2px}
+    .note{color:var(--muted); font-size:13px; margin:8px 0 0;}
+    .error{color:var(--danger); font-weight:700; margin:10px 0 0; display:none;}
+    .results{
+      margin-top:16px;
+      display:none;
+    }
+    .rheader{
+      display:flex; gap:12px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:8px;
+    }
+    .styleTitle{margin:0; font-size:20px;}
+    .sectionTitle{margin:16px 0 8px; font-size:14px; letter-spacing:.2px; text-transform:uppercase; color:var(--muted);}
+    ul{margin:8px 0 0 18px; padding:0}
+    .scoregrid{
+      display:grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap:8px; margin-top:12px;
+    }
+    .scorebox{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.02);
+      border-radius:12px;
+      padding:10px;
+    }
+    .scorebox b{display:block; font-size:12px; color:var(--muted); letter-spacing:.2px; text-transform:uppercase;}
+    .scorebox span{font-size:18px; font-weight:900;}
+    .footerActions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;}
+    @media (max-width:700px){
+      .scoregrid{grid-template-columns: 1fr 1fr;}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Communication Style Quiz</h1>
+        <p class="sub">Answer all questions to see your primary communication style.</p>
+      </div>
+      <div class="row">
+        <span class="pill" id="countPill">0 / 26 answered</span>
+        <button class="btn danger" id="resetBtn" type="button">Reset</button>
+      </div>
+    </header>
+
+    <div class="card" id="quizCard">
+      <div class="row">
+        <div class="pill">Scoring: A/B/C/D/E = 5 styles</div>
+        <button class="btn primary" id="submitBtn" type="button">Show Results</button>
+      </div>
+      <div class="progress" aria-label="Progress">
+        <div class="bar" id="progressBar"></div>
+      </div>
+
+      <p class="error" id="errorMsg">Please answer all questions before viewing results.</p>
+
+      <form id="quizForm" autocomplete="off"></form>
+
+      <div class="results card" id="resultsCard" style="background:rgba(0,0,0,.18)">
+        <div class="rheader">
+          <div>
+            <h2 class="styleTitle" id="resultTitle">Your Style:</h2>
+            <p class="note" id="resultDesc"></p>
+          </div>
+          <div class="pill" id="tieNote" style="display:none;"></div>
+        </div>
+
+        <div class="sectionTitle">Needs</div>
+        <p class="note" id="resultNeeds"></p>
+
+        <div class="sectionTitle">Stress Response</div>
+        <p class="note" id="resultStress"></p>
+
+        <div class="sectionTitle">Partner Compatibility</div>
+        <p class="note" id="resultCompat"></p>
+
+        <div class="sectionTitle">Tips</div>
+        <p class="note" id="resultTips"></p>
+
+        <div class="sectionTitle">Scores</div>
+        <div class="scoregrid" id="scoreGrid"></div>
+
+        <div class="footerActions">
+          <button class="btn" id="printBtn" type="button">Print / Save</button>
+          <button class="btn primary" id="retakeBtn" type="button">Retake Quiz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Style IDs for scoring
+    // A = Direct & Grounded (DG)
+    // B = Emotionally Expressive (EE)
+    // C = Reflective & Reserved (RR)
+    // D = Adaptive Connector (AC)
+    // E = Structured & Boundaried (SB)
+    const STYLE_ORDER_TIEBREAK = ["DG","EE","RR","AC","SB"];
+
+    const STYLE_META = {
+      DG: { label: "Direct & Grounded" },
+      EE: { label: "Emotionally Expressive" },
+      RR: { label: "Reflective & Reserved" },
+      AC: { label: "Adaptive Connector" },
+      SB: { label: "Structured & Boundaried" }
+    };
+
+    const ENDINGS = {
+      DG: {
+        title: "Your Style: Direct & Grounded",
+        description: "You value honest communication and clarity. You’re someone who prefers to get to the heart of a matter and address situations with straightforwardness and respect.",
+        needs: "A clear direction, practical context, and mutual candor in conversations.",
+        stress: "Under pressure, you may become more blunt or focused on solutions, sometimes overlooking emotional nuances.",
+        compat: "You benefit from partners who appreciate honesty and don’t shy away from direct dialogue.",
+        tips: "Remember to pause and consider the feelings behind words—collaboration is most effective when clarity is paired with empathy."
+      },
+      EE: {
+        title: "Your Style: Emotionally Expressive",
+        description: "You bring warmth and connection to interactions, making it natural for others to share. You thrive when you can express how you feel and invite others to do the same.",
+        needs: "Space for emotional expression and authentic reactions; others who listen and respond with care.",
+        stress: "During stress, you might intensify emotional sharing or crave reassurance from others.",
+        compat: "Partners who are open to heartfelt conversations and appreciate emotional insight support your communication best.",
+        tips: "Balance emotions with clarity—sometimes others need specifics in addition to feelings."
+      },
+      RR: {
+        title: "Your Style: Reflective & Reserved",
+        description: "You communicate with thoughtful consideration. You value time to process ideas and tend to listen closely before sharing your perspective.",
+        needs: "Respect for pauses and reflective silence; a trusting environment that allows you to speak when ready.",
+        stress: "When under stress, you might withdraw or become more hesitant to share.",
+        compat: "You thrive with people who make space for your voice and avoid pressuring immediate responses.",
+        tips: "Share your insights confidently—they offer great value, even if expressed quietly."
+      },
+      AC: {
+        title: "Your Style: Adaptive Connector",
+        description: "You are flexible and read the room well, bridging perspectives and making sure everyone feels included. You adjust your communication to suit others and foster collaboration.",
+        needs: "An environment open to multiple styles; opportunities to support connections across differences.",
+        stress: "Stress may lead you to over-accommodate others or lose sight of your own needs.",
+        compat: "You pair best with partners who value flexibility and mutual respect for different approaches.",
+        tips: "Remember to voice your own preferences in addition to adapting for others."
+      },
+      SB: {
+        title: "Your Style: Structured & Boundaried",
+        description: "You communicate best within clear frameworks. Organization, planning, and consistency help you feel at your most effective in conversations.",
+        needs: "Defined expectations, structured dialogue, and room for advance preparation.",
+        stress: "In stressful moments, you might become more rigid or insistent on rules.",
+        compat: "You work well with those who appreciate structure and honor boundaries.",
+        tips: "While order brings comfort, leaving space for occasional flexibility can enrich understanding and connection for all."
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        id: "q1",
+        text: "When communicating an idea, you most often:",
+        choices: [
+          { key:"A", text:"Say what you mean in clear, straightforward terms", style:"DG" },
+          { key:"B", text:"Share your thoughts with enthusiasm and emotion", style:"EE" },
+          { key:"C", text:"Pause to consider before responding, choosing words carefully", style:"RR" },
+          { key:"D", text:"Adjust your approach based on the person or situation", style:"AC" },
+          { key:"E", text:"Organize your ideas before speaking, keeping things orderly", style:"SB" }
+        ]
+      },
+      {
+        id: "q2",
+        text: "In group discussions, your natural tendency is to:",
+        choices: [
+          { key:"A", text:"Get straight to the point and keep the focus clear", style:"DG" },
+          { key:"B", text:"Express your feelings and encourage others to do the same", style:"EE" },
+          { key:"C", text:"Listen and observe before offering your thoughts", style:"RR" },
+          { key:"D", text:"Navigate dynamics smoothly, adapting to the group", style:"AC" },
+          { key:"E", text:"Stick to the agenda and help guide the process", style:"SB" }
+        ]
+      },
+      {
+        id: "q3",
+        text: "When faced with disagreement, you tend to:",
+        choices: [
+          { key:"A", text:"Address the issue directly and seek a practical resolution", style:"DG" },
+          { key:"B", text:"Acknowledge your own and others’ emotions", style:"EE" },
+          { key:"C", text:"Take time to reflect before responding", style:"RR" },
+          { key:"D", text:"Adjust your approach to find common ground", style:"AC" },
+          { key:"E", text:"Refer to guidelines or mutually agreed upon boundaries", style:"SB" }
+        ]
+      },
+      {
+        id: "q4",
+        text: "When someone interrupts you, your first reaction is to:",
+        choices: [
+          { key:"A", text:"Politely but firmly finish your point", style:"DG" },
+          { key:"B", text:"Express how the interruption makes you feel", style:"EE" },
+          { key:"C", text:"Withdraw and wait for another chance to speak", style:"RR" },
+          { key:"D", text:"Adapt and let them speak, picking your moment to re-engage", style:"AC" },
+          { key:"E", text:"Remind everyone about the importance of taking turns", style:"SB" }
+        ]
+      },
+      {
+        id: "q5",
+        text: "Your preferred way to provide feedback is to:",
+        choices: [
+          { key:"A", text:"Be straightforward, focusing on facts and next steps", style:"DG" },
+          { key:"B", text:"Share your thoughts along with care and encouragement", style:"EE" },
+          { key:"C", text:"Offer input only after careful consideration", style:"RR" },
+          { key:"D", text:"Tailor your feedback style to suit the recipient", style:"AC" },
+          { key:"E", text:"Follow a clear structure for giving feedback", style:"SB" }
+        ]
+      },
+      {
+        id: "q6",
+        text: "In high-pressure situations, you usually:",
+        choices: [
+          { key:"A", text:"Act quickly and stick to the facts", style:"DG" },
+          { key:"B", text:"Communicate openly about how everyone is affected", style:"EE" },
+          { key:"C", text:"Stay quiet and consider all angles before contributing", style:"RR" },
+          { key:"D", text:"Stay flexible and help others adjust", style:"AC" },
+          { key:"E", text:"Seek structure to manage tasks and responses", style:"SB" }
+        ]
+      },
+      {
+        id: "q7",
+        text: "When someone shares a problem with you, you tend to:",
+        choices: [
+          { key:"A", text:"Offer straightforward advice or solutions", style:"DG" },
+          { key:"B", text:"Empathize and validate their emotions", style:"EE" },
+          { key:"C", text:"Listen carefully and offer a considered response", style:"RR" },
+          { key:"D", text:"Respond in a way that meets their needs", style:"AC" },
+          { key:"E", text:"Suggest a process or next steps for resolving the issue", style:"SB" }
+        ]
+      },
+      {
+        id: "q8",
+        text: "When working on a team project, you naturally:",
+        choices: [
+          { key:"A", text:"Define roles and keep people on task", style:"DG" },
+          { key:"B", text:"Motivate others with positive energy and engagement", style:"EE" },
+          { key:"C", text:"Support from the background and contribute thoughtfully", style:"RR" },
+          { key:"D", text:"Bridge different ideas and keep the group connected", style:"AC" },
+          { key:"E", text:"Create checklists and timelines to ensure organization", style:"SB" }
+        ]
+      },
+      {
+        id: "q9",
+        text: "If a new policy is introduced, your first step is to:",
+        choices: [
+          { key:"A", text:"Clarify expectations and ask direct questions", style:"DG" },
+          { key:"B", text:"Talk about how the changes feel to you and others", style:"EE" },
+          { key:"C", text:"Reflect quietly before forming an opinion", style:"RR" },
+          { key:"D", text:"See how others react and adjust your response", style:"AC" },
+          { key:"E", text:"Review the details and implications carefully", style:"SB" }
+        ]
+      },
+      {
+        id: "q10",
+        text: "You are most comfortable when communicating via:",
+        choices: [
+          { key:"A", text:"Concise emails or direct messaging", style:"DG" },
+          { key:"B", text:"Conversations that allow emotional tone", style:"EE" },
+          { key:"C", text:"Written communication that allows for thinking time", style:"RR" },
+          { key:"D", text:"Any medium—as long as it suits the other person", style:"AC" },
+          { key:"E", text:"Formal meetings or organized written reports", style:"SB" }
+        ]
+      },
+      {
+        id: "q11",
+        text: "When someone gives you unclear instructions, you usually:",
+        choices: [
+          { key:"A", text:"Seek clarification directly", style:"DG" },
+          { key:"B", text:"Express any confusion and talk it through", style:"EE" },
+          { key:"C", text:"Wait and observe before asking questions", style:"RR" },
+          { key:"D", text:"Work with others to interpret what’s needed", style:"AC" },
+          { key:"E", text:"Ask for detailed step-by-step explanations", style:"SB" }
+        ]
+      },
+      {
+        id: "q12",
+        text: "When leading a meeting, your style is typically:",
+        choices: [
+          { key:"A", text:"Keep things direct and action-focused", style:"DG" },
+          { key:"B", text:"Create a welcoming, lively atmosphere", style:"EE" },
+          { key:"C", text:"Give space for others to think and respond", style:"RR" },
+          { key:"D", text:"Encourage different viewpoints to connect", style:"AC" },
+          { key:"E", text:"Follow a clear agenda and stick to time", style:"SB" }
+        ]
+      },
+      {
+        id: "q13",
+        text: "If you notice tension in the room, you:",
+        choices: [
+          { key:"A", text:"Address it directly and move forward", style:"DG" },
+          { key:"B", text:"Name the feelings you observe", style:"EE" },
+          { key:"C", text:"Let things settle before intervening", style:"RR" },
+          { key:"D", text:"Help individuals communicate and reconnect", style:"AC" },
+          { key:"E", text:"Suggest a break or reset to refocus the group", style:"SB" }
+        ]
+      },
+      {
+        id: "q14",
+        text: "When considering a new idea, you prefer to:",
+        choices: [
+          { key:"A", text:"Evaluate it for practicality and results", style:"DG" },
+          { key:"B", text:"Respond enthusiastically if it feels inspiring", style:"EE" },
+          { key:"C", text:"Think it over before contributing feedback", style:"RR" },
+          { key:"D", text:"See how it fits with others’ suggestions", style:"AC" },
+          { key:"E", text:"Check details and align with existing practices", style:"SB" }
+        ]
+      },
+      {
+        id: "q15",
+        text: "If a colleague shares good news, you:",
+        choices: [
+          { key:"A", text:"Acknowledge with a clear, supportive comment", style:"DG" },
+          { key:"B", text:"Celebrate with enthusiastic words or gestures", style:"EE" },
+          { key:"C", text:"Smile and congratulate quietly", style:"RR" },
+          { key:"D", text:"Match your reaction to theirs", style:"AC" },
+          { key:"E", text:"Offer a formal message of congratulations", style:"SB" }
+        ]
+      },
+      {
+        id: "q16",
+        text: "In difficult conversations, your focus is to:",
+        choices: [
+          { key:"A", text:"Speak plainly while respecting others", style:"DG" },
+          { key:"B", text:"Express understanding and emotion", style:"EE" },
+          { key:"C", text:"Carefully process before responding", style:"RR" },
+          { key:"D", text:"Help bridge viewpoints and find consensus", style:"AC" },
+          { key:"E", text:"Keep the discussion structured and respectful", style:"SB" }
+        ]
+      },
+      {
+        id: "q17",
+        text: "Your emails typically:",
+        choices: [
+          { key:"A", text:"Get to the point quickly", style:"DG" },
+          { key:"B", text:"Include friendly greetings or warm endings", style:"EE" },
+          { key:"C", text:"Are thoughtful and to-the-point", style:"RR" },
+          { key:"D", text:"Vary in tone based on the recipient", style:"AC" },
+          { key:"E", text:"Have a clear structure and summary", style:"SB" }
+        ]
+      },
+      {
+        id: "q18",
+        text: "When teamwork stalls, your instinct is to:",
+        choices: [
+          { key:"A", text:"Refocus the group on objectives", style:"DG" },
+          { key:"B", text:"Encourage open sharing to boost morale", style:"EE" },
+          { key:"C", text:"Observe and suggest ideas after reflection", style:"RR" },
+          { key:"D", text:"Help re-engage others by connecting perspectives", style:"AC" },
+          { key:"E", text:"Revisit the plan and clarify action steps", style:"SB" }
+        ]
+      },
+      {
+        id: "q19",
+        text: "When someone needs help, you prefer to:",
+        choices: [
+          { key:"A", text:"Provide direct assistance or advice", style:"DG" },
+          { key:"B", text:"Support emotionally and offer encouragement", style:"EE" },
+          { key:"C", text:"Offer help quietly and respectfully", style:"RR" },
+          { key:"D", text:"Find a way to assist based on their style", style:"AC" },
+          { key:"E", text:"Outline clear steps to address the need", style:"SB" }
+        ]
+      },
+      {
+        id: "q20",
+        text: "During conflict, your main aim is to:",
+        choices: [
+          { key:"A", text:"Resolve issues head-on", style:"DG" },
+          { key:"B", text:"Let everyone’s emotions be acknowledged", style:"EE" },
+          { key:"C", text:"Listen and respond once all sides are clear", style:"RR" },
+          { key:"D", text:"Adapt your approach to move forward", style:"AC" },
+          { key:"E", text:"Keep discussions within agreed guidelines", style:"SB" }
+        ]
+      },
+      {
+        id: "q21",
+        text: "When you’re new to a group, you:",
+        choices: [
+          { key:"A", text:"Introduce yourself confidently", style:"DG" },
+          { key:"B", text:"Start with friendly conversation", style:"EE" },
+          { key:"C", text:"Wait and observe before engaging fully", style:"RR" },
+          { key:"D", text:"Find common interests to connect", style:"AC" },
+          { key:"E", text:"Learn about the group’s guidelines", style:"SB" }
+        ]
+      },
+      {
+        id: "q22",
+        text: "Regarding deadlines, you are most likely to:",
+        choices: [
+          { key:"A", text:"Communicate progress directly", style:"DG" },
+          { key:"B", text:"Share excitement or anxiety openly", style:"EE" },
+          { key:"C", text:"Keep updates brief and measured", style:"RR" },
+          { key:"D", text:"Adapt your communication based on urgency", style:"AC" },
+          { key:"E", text:"Refer to schedules and confirm priorities", style:"SB" }
+        ]
+      },
+      {
+        id: "q23",
+        text: "Your approach to setting boundaries in communication is to:",
+        choices: [
+          { key:"A", text:"State your limits clearly", style:"DG" },
+          { key:"B", text:"Explain why boundaries matter to you", style:"EE" },
+          { key:"C", text:"Keep boundaries without a lot of discussion", style:"RR" },
+          { key:"D", text:"Negotiate boundaries to fit the context", style:"AC" },
+          { key:"E", text:"Refer to agreed guidelines or policies", style:"SB" }
+        ]
+      },
+      {
+        id: "q24",
+        text: "If you make a mistake, your first action is to:",
+        choices: [
+          { key:"A", text:"Acknowledge it openly and move to fix it", style:"DG" },
+          { key:"B", text:"Share your feelings about the mistake", style:"EE" },
+          { key:"C", text:"Reflect privately and plan your next step", style:"RR" },
+          { key:"D", text:"Check how others are impacted and adjust", style:"AC" },
+          { key:"E", text:"Review procedures to correct the issue", style:"SB" }
+        ]
+      },
+      {
+        id: "q25",
+        text: "You feel most effective when:",
+        choices: [
+          { key:"A", text:"Everyone knows where you stand", style:"DG" },
+          { key:"B", text:"You’re able to show enthusiasm and connection", style:"EE" },
+          { key:"C", text:"You have time to reflect before sharing", style:"RR" },
+          { key:"D", text:"Your style matches whoever you’re talking with", style:"AC" },
+          { key:"E", text:"Conversations are well-organized and predictable", style:"SB" }
+        ]
+      },
+      {
+        id: "q26",
+        text: "In a fast-paced conversation, you tend to:",
+        choices: [
+          { key:"A", text:"Keep the discussion on topic", style:"DG" },
+          { key:"B", text:"Bring energy and embrace spontaneity", style:"EE" },
+          { key:"C", text:"Wait for quieter moments to contribute", style:"RR" },
+          { key:"D", text:"Flow with the changes and adapt as needed", style:"AC" },
+          { key:"E", text:"Try to restore order and clarity", style:"SB" }
+        ]
+      }
+    ];
+
+    const quizForm = document.getElementById("quizForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const retakeBtn = document.getElementById("retakeBtn");
+    const printBtn = document.getElementById("printBtn");
+
+    const resultsCard = document.getElementById("resultsCard");
+    const errorMsg = document.getElementById("errorMsg");
+    const countPill = document.getElementById("countPill");
+    const progressBar = document.getElementById("progressBar");
+
+    const resultTitle = document.getElementById("resultTitle");
+    const resultDesc = document.getElementById("resultDesc");
+    const resultNeeds = document.getElementById("resultNeeds");
+    const resultStress = document.getElementById("resultStress");
+    const resultCompat = document.getElementById("resultCompat");
+    const resultTips = document.getElementById("resultTips");
+    const tieNote = document.getElementById("tieNote");
+    const scoreGrid = document.getElementById("scoreGrid");
+
+    function renderQuiz(){
+      const frag = document.createDocumentFragment();
+
+      QUESTIONS.forEach((q, idx) => {
+        const section = document.createElement("section");
+        section.className = "q";
+        section.id = q.id;
+
+        const title = document.createElement("p");
+        title.className = "qtitle";
+        title.textContent = `${idx + 1}. ${q.text}`;
+        section.appendChild(title);
+
+        const choicesWrap = document.createElement("div");
+        choicesWrap.className = "choices";
+
+        q.choices.forEach((c) => {
+          const label = document.createElement("label");
+          label.className = "choice";
+
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = q.id;
+          input.value = c.style; // DG/EE/RR/AC/SB
+          input.setAttribute("aria-label", `${c.key}. ${c.text}`);
+          input.addEventListener("change", updateProgress);
+
+          const span = document.createElement("span");
+          span.textContent = `${c.key}. ${c.text}`;
+
+          label.appendChild(input);
+          label.appendChild(span);
+          choicesWrap.appendChild(label);
+        });
+
+        section.appendChild(choicesWrap);
+        frag.appendChild(section);
+      });
+
+      quizForm.innerHTML = "";
+      quizForm.appendChild(frag);
+      updateProgress();
+    }
+
+    function getAnswers(){
+      const answers = {};
+      for (const q of QUESTIONS){
+        const picked = quizForm.querySelector(`input[name="${q.id}"]:checked`);
+        answers[q.id] = picked ? picked.value : null;
+      }
+      return answers;
+    }
+
+    function countAnswered(answers){
+      return Object.values(answers).filter(v => v !== null).length;
+    }
+
+    function updateProgress(){
+      const answers = getAnswers();
+      const answered = countAnswered(answers);
+      const total = QUESTIONS.length;
+      countPill.textContent = `${answered} / ${total} answered`;
+      progressBar.style.width = `${Math.round((answered/total)*100)}%`;
+    }
+
+    function computeScores(answers){
+      const scores = {DG:0, EE:0, RR:0, AC:0, SB:0};
+      for (const q of QUESTIONS){
+        const style = answers[q.id];
+        if (style && scores[style] !== undefined) scores[style] += 1;
+      }
+      return scores;
+    }
+
+    function pickWinner(scores){
+      const entries = Object.entries(scores); // [style, score]
+      const max = Math.max(...entries.map(e => e[1]));
+      const tied = entries.filter(e => e[1] === max).map(e => e[0]);
+
+      if (tied.length === 1){
+        return { winner: tied[0], max, tied: [] };
+      }
+      // deterministic tiebreak
+      for (const s of STYLE_ORDER_TIEBREAK){
+        if (tied.includes(s)) return { winner: s, max, tied };
+      }
+      return { winner: tied[0], max, tied };
+    }
+
+    function renderScores(scores){
+      scoreGrid.innerHTML = "";
+      const order = ["DG","EE","RR","AC","SB"];
+      for (const s of order){
+        const box = document.createElement("div");
+        box.className = "scorebox";
+        box.innerHTML = `<b>${STYLE_META[s].label}</b><span>${scores[s]}</span>`;
+        scoreGrid.appendChild(box);
+      }
+    }
+
+    function showResults(){
+      const answers = getAnswers();
+      const answered = countAnswered(answers);
+
+      if (answered < QUESTIONS.length){
+        errorMsg.style.display = "block";
+        resultsCard.style.display = "none";
+        const firstUnanswered = QUESTIONS.find(q => !answers[q.id]);
+        if (firstUnanswered){
+          document.getElementById(firstUnanswered.id)?.scrollIntoView({behavior:"smooth", block:"start"});
+        }
+        return;
+      }
+
+      errorMsg.style.display = "none";
+
+      const scores = computeScores(answers);
+      const { winner, max, tied } = pickWinner(scores);
+      const ending = ENDINGS[winner];
+
+      resultTitle.textContent = ending.title;
+      resultDesc.textContent = ending.description;
+      resultNeeds.textContent = ending.needs;
+      resultStress.textContent = ending.stress;
+      resultCompat.textContent = ending.compat;
+      resultTips.textContent = ending.tips;
+
+      if (tied && tied.length > 0){
+        const tiedNames = tied.map(s => STYLE_META[s].label).join(", ");
+        tieNote.style.display = "inline-flex";
+        tieNote.textContent = `Tie detected (${tiedNames}). Showing: ${STYLE_META[winner].label}`;
+      } else {
+        tieNote.style.display = "none";
+      }
+
+      renderScores(scores);
+
+      resultsCard.style.display = "block";
+      resultsCard.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    function resetQuiz(){
+      quizForm.reset();
+      resultsCard.style.display = "none";
+      errorMsg.style.display = "none";
+      tieNote.style.display = "none";
+      updateProgress();
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    submitBtn.addEventListener("click", showResults);
+    resetBtn.addEventListener("click", resetQuiz);
+    retakeBtn.addEventListener("click", resetQuiz);
+    printBtn.addEventListener("click", () => window.print());
+
+    renderQuiz();
+  </script>
+</body>
+</html>
